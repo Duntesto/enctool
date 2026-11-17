@@ -36,6 +36,7 @@ public:
 int main(int argc, char *argv[])
 {
     CLI::App app{"An encryption tool designed by M.M.A. for the Operating System course's presentation.", "enctool"};
+    app.set_version_flag("--version", "");
 
     app.formatter(std::make_shared<MultiUsageFormatter>());
 

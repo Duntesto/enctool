@@ -7,12 +7,16 @@ debug_mod=false
 # fet flags and arguments
 while [ $# -gt 0 ]; do 
     case "$1" in
+    --help|-h)
+        printf 'Build shell script for the encryption CLI tool enctool. Simply run the script to build the application\nUsage: bash build.sh [-debug|--dbg|-d] [--help|-h] [--version|-v]'
+        exit 0
+    ;;
     --debug|--dbg|-d)
         debug_mod=true
         shift
         ;;
-    --version)
-        echo "Enctool version  ${version} , made by Computer Science students at IAU group 2"
+    --version|-v)
+        printf 'Enctool version %s, made by Computer Science students at IAU group 2' "$version" 
         exit 0 
         ;;
     *)
@@ -23,11 +27,11 @@ while [ $# -gt 0 ]; do
 done
 
 # compile-time definitions for C++
-gpp_definitions=""
+gpp_definitions="-DVERSION=${version}"
 
 # change definition based on flags
 if $debug_mod; then
-    gpp_definitions+="-DDEBUG "
+    gpp_definitions+=" -DDEBUG"
 fi
 
 # change to the root directory of the project

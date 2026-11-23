@@ -8,7 +8,11 @@
 
 using namespace std;
 
-std::streamsize chunkSize = 64 * 1024;
+streamsize chunkSize = 64 * 1024;
+
+#ifndef VERSION
+#define VERSION 1.0
+#endif
 
 bool checkFileExistsNoDirectory(string);
 unsigned char decryptByte(unsigned char, unsigned char);
@@ -26,7 +30,7 @@ public:
 
         string usage_str = usage_label + ": " + name + " [options] (-e|-t|-d) <file>\n";
 
-        std::string padding(usage_label.size() + 2, ' ');
+        string padding(usage_label.size() + 2, ' ');
         usage_str += padding + name + " [options] (-e|-t|-d) -i <file>";
 
         return usage_str;
@@ -36,9 +40,9 @@ public:
 int main(int argc, char *argv[])
 {
     CLI::App app{"An encryption tool designed by M.M.A. for the Operating System course's presentation.", "enctool"};
-    app.set_version_flag("--version", "");
+    app.set_version_flag("--version", "EncTool version " + to_string(VERSION));
 
-    app.formatter(std::make_shared<MultiUsageFormatter>());
+    app.formatter(make_shared<MultiUsageFormatter>());
 
     string inputFilepath = "", outputFilepath = "", key = "";
     bool verbose_flag = false, encrypt_flag = true, decrypt_flag = false;
@@ -63,7 +67,7 @@ int main(int argc, char *argv[])
     CLI11_PARSE(app, argc, argv);
 
 #ifdef DEBUG
-    std::cout
+    cout
         << "outputFilepath: " << outputFilepath
         << "\ninputFilepath: " << inputFilepath
         << "\nkey: " << key
@@ -76,11 +80,11 @@ int main(int argc, char *argv[])
 
     if (!checkFileExistsNoDirectory(inputFilepath))
     {
-        std::cerr << "Input file \"" << inputFilepath << "\" is not a file or is a directory";
+        cerr << "Input file \"" << inputFilepath << "\" is not a file or is a directory";
         return 1;
     }
 #ifdef DEBUG
-    std::cout << "input File exists and correct format" << 1 << endl;
+    cout << "input File exists and correct format" << 1 << endl;
 #endif
 
     try
@@ -88,34 +92,37 @@ int main(int argc, char *argv[])
         if (outputFilepath.empty())
         {
 #ifdef DEBUG
-            std::cout << "outputFilepath not given, write on the same file" << 2 << endl;
+            cout << "outputFilepath not given, write on the same file" << 2 << endl;
 #endif
             if(verbose_flag)
-                std::cout << (encrypt_flag? "Encrypting" : "Decrypting") << " content of input file \"" << inputFilepath << '\"' << endl;
+                cout << (encrypt_flag? "Encrypting" : "Decrypting") << " content of input file \"" << inputFilepath << '\"' << endl;
             changeSameFileContent(inputFilepath, key, encrypt_flag);
 #ifdef DEBUG
-            std::cout << "finished writing on same file" << 3 << endl;
+            cout << "finished writing on same file" << 3 << endl;
 #endif
         }
         else
         {
 #ifdef DEBUG
-            std::cout << "outputFilepath given, writing on the output file" << 4 << endl;
+            cout << "outputFilepath given, writing on the output file" << 4 << endl;
 #endif
             if(verbose_flag)
-                std::cout << (encrypt_flag? "Encrypting" : "Decrypting") << " content of input file \"" << inputFilepath 
-                << "\"\nand put result in output file " << outputFilepath << endl;
+                cout << (encrypt_flag? "Encrypting" : "Decrypting") << " content of input file \"" << inputFilepath 
+                << "\" and put result in output file " << outputFilepath << endl;
             changeDifferentFileContent(inputFilepath, outputFilepath, key, encrypt_flag);
 #ifdef DEBUG
-            std::cout << "Finished writing to output file" << 5 << endl;
+            cout << "Finished writing to output file" << 5 << endl;
 #endif
         }
     }
-    catch (std::runtime_error &e)
+    catch (runtime_error &e)
     {
-        std::cerr << "Error with file: " << e.what() << '\n';
+        cerr << "Error with file: " << e.what() << '\n';
         return EXIT_FAILURE;
     }
+
+    if(verbose_flag)
+                cout << "Finished " << (encrypt_flag? "Encrypting" : "Decrypting") << " file" << endl;
 
     return 0;
 }
@@ -123,19 +130,19 @@ int main(int argc, char *argv[])
 bool checkFileExistsNoDirectory(string filepath)
 {
 #ifdef DEBUG
-    std::cout << "running checkFileExistsNoDirectory with " << filepath << 6 << endl;
+    cout << "running checkFileExistsNoDirectory with " << filepath << 6 << endl;
 #endif
-    if (std::filesystem::exists(filepath) && std::filesystem::is_regular_file(filepath))
+    if (filesystem::exists(filepath) && filesystem::is_regular_file(filepath))
     {
 #ifdef DEBUG
-        std::cout << "checkFileExistsNoDirectory returned true" << 7 << endl;
+        cout << "checkFileExistsNoDirectory returned true" << 7 << endl;
 #endif
         return true;
     }
     else
     {
 #ifdef DEBUG
-        std::cout << "ran returned false" << 8 << endl;
+        cout << "ran returned false" << 8 << endl;
 #endif
         return false;
     }
@@ -160,45 +167,45 @@ unsigned char transformByte(unsigned char og, unsigned char keyChar, bool enc)
 void changeSameFileContent(string path, string key, bool type)
 {
 #ifdef DEBUG
-    std::cout << "running changeSameFileContent " << 9 << endl;
+    cout << "running changeSameFileContent " << 9 << endl;
 #endif
 
-    std::fstream f(path, std::ios::in | std::ios::out | std::ios::binary);
+    fstream f(path, ios::in | ios::out | ios::binary);
     if (!f)
     {
-        throw std::runtime_error("Could not open file");
+        throw runtime_error("Could not open file");
     }
 #ifdef DEBUG
-    std::cout << "Running changeSameFileContent opened with \"" << path << "\" " << 10 << endl;
+    cout << "Running changeSameFileContent opened with \"" << path << "\" " << 10 << endl;
 #endif
 
-    std::vector<char> buf(chunkSize);
-    std::streampos pos = 0;
-    std::streampos keyPos = 0;
+    vector<char> buf(chunkSize);
+    streampos pos = 0;
+    streampos keyPos = 0;
 
 #ifdef DEBUG
-    std::cout << "entering loop in changeSameFileContent " << 17 << endl;
+    cout << "entering loop in changeSameFileContent " << 17 << endl;
 #endif
     while (true)
     {
         f.seekg(pos);
         f.read(buf.data(), buf.size());
-        std::streamsize n = f.gcount();
+        streamsize n = f.gcount();
 #ifdef DEBUG
-        std::cout << "in loop, val of n is " << n << " " << 18 << endl;
+        cout << "in loop, val of n is " << n << " " << 18 << endl;
 #endif
         if (n <= 0)
             break;
 
-        for (std::streamsize i = 0; i < n; ++i)
+        for (streamsize i = 0; i < n; ++i)
         {
 #ifdef DEBUG
-            std::cout << "\t-Byte before change: " << buf[i] << " with i equal " << i << " " << 19 << endl;
+            cout << "\t-Byte before change: " << buf[i] << " with i equal " << i << " " << 19 << endl;
 #endif
             buf[i] = transformByte(buf[i], key.at(keyPos), type);
 #ifdef DEBUG
-            std::cout << "\t-Byte after change: " << buf[i] << " with i equal " << i << " " << 15 << endl;
-            std::cout << "\t-Current keyPos " << keyPos << " with key equal " << key.at(keyPos) << " " << 16 << "\n"
+            cout << "\t-Byte after change: " << buf[i] << " with i equal " << i << " " << 15 << endl;
+            cout << "\t-Current keyPos " << keyPos << " with key equal " << key.at(keyPos) << " " << 16 << "\n"
                       << endl;
 #endif
             keyPos += 1ll;
@@ -216,44 +223,44 @@ void changeSameFileContent(string path, string key, bool type)
 void changeDifferentFileContent(string inPath, string outPath, string key, bool type)
 {
 #ifdef DEBUG
-    std::cout << "Running changeDifferentFileContent with opened \"" << inPath << "\" and \"" << outPath << "\" " << 11 << endl;
+    cout << "Running changeDifferentFileContent with opened \"" << inPath << "\" and \"" << outPath << "\" " << 11 << endl;
 #endif
-    std::ifstream inFile(inPath, std::ios::binary);
+    ifstream inFile(inPath, ios::binary);
     if (!inFile)
     {
-        throw std::runtime_error("Could not open file for read");
+        throw runtime_error("Could not open file for read");
     }
-    std::ofstream outFile(outPath, std::ios::binary);
+    ofstream outFile(outPath, ios::binary);
     if (!outFile)
     {
-        throw std::runtime_error("Could not open file for read");
+        throw runtime_error("Could not open file for read");
     }
 
-    std::vector<char> buf(chunkSize);
-    std::streampos keyPos = 0;
+    vector<char> buf(chunkSize);
+    streampos keyPos = 0;
 #ifdef DEBUG
-    std::cout << "entering loop in changeDifferentFileContent " << 12 << endl;
+    cout << "entering loop in changeDifferentFileContent " << 12 << endl;
 #endif
     while (true)
     {
 
         inFile.read(buf.data(), buf.size());
-        std::streamsize n = inFile.gcount();
+        streamsize n = inFile.gcount();
 #ifdef DEBUG
-        std::cout << "in loop, val of n is " << n << " " << 13 << endl;
+        cout << "in loop, val of n is " << n << " " << 13 << endl;
 #endif
         if (n <= 0)
             break;
 
-        for (std::streamsize i = 0; i < n; ++i)
+        for (streamsize i = 0; i < n; ++i)
         {
 #ifdef DEBUG
-            std::cout << "\t-Byte before change: " << buf[i] << " with i equal " << i << " " << 14 << endl;
+            cout << "\t-Byte before change: " << buf[i] << " with i equal " << i << " " << 14 << endl;
 #endif
             buf[i] = transformByte(buf[i], key.at(keyPos), type);
 #ifdef DEBUG
-            std::cout << "\t-Byte after change: " << buf[i] << " with n equal " << i << " " << 15 << endl;
-            std::cout << "\t-Current keyPos " << keyPos << " with key equal " << key.at(keyPos) << " " << 16 << "\n"
+            cout << "\t-Byte after change: " << buf[i] << " with n equal " << i << " " << 15 << endl;
+            cout << "\t-Current keyPos " << keyPos << " with key equal " << key.at(keyPos) << " " << 16 << "\n"
                       << endl;
 #endif
 

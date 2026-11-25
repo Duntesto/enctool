@@ -40,7 +40,7 @@ cd "${__script_dir}""/..";
 
 # information of the project
 __lib_path="./lib"
-__main_file_path="./src/main.cpp"
+__source_file_path="./src"
 __output_file_path="./build/bin"
 __output_file_name="enctool"
 
@@ -50,4 +50,4 @@ if ! [ -d  $__output_file_path ]; then
 fi
 
 # compile source code
-g++ -I$__lib_path -std=c++26 $__main_file_path -o $__output_file_path"/"$__output_file_name $gpp_definitions
+g++ -I$__lib_path -std=c++26 $__source_file_path"/main.cpp" $__source_file_path"/encUtil.cpp" $__source_file_path"/encUtil.h" -o $__output_file_path"/"$__output_file_name $gpp_definitions

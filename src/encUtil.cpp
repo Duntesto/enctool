@@ -30,6 +30,7 @@ void changeSameFileContent(string path, string key, bool type, streamsize chunkS
     cout << "running changeSameFileContent " << 9 << endl;
 #endif
 
+    // starts a file stream in binary mode enabling both read and write
     fstream f(path, ios::in | ios::out | ios::binary);
     if (!f)
     {
@@ -39,17 +40,23 @@ void changeSameFileContent(string path, string key, bool type, streamsize chunkS
     cout << "Running changeSameFileContent opened with \"" << path << "\" " << 10 << endl;
 #endif
 
+    // creates the buffer that will hold the content of the file
     vector<char> buf(chunkSize);
+
     streampos pos = 0;
     streampos keyPos = 0;
 
 #ifdef DEBUG
     cout << "entering loop in changeSameFileContent " << 17 << endl;
 #endif
+    // will run until all the bytes of the file (excluding the EOF byte) have been transformed
     while (true)
     {
+        // will read the content of the file equals to the size of the buffer starting at pos
         f.seekg(pos);
         f.read(buf.data(), buf.size());
+
+        // from the actual amount of the bytes loaded, if no bytes were loaded then we exit the loop
         streamsize n = f.gcount();
 #ifdef DEBUG
         cout << "in loop, val of n is " << n << " " << 18 << endl;
@@ -57,6 +64,7 @@ void changeSameFileContent(string path, string key, bool type, streamsize chunkS
         if (n <= 0)
             break;
 
+        // will transform each byte in the buffer
         for (streamsize i = 0; i < n; ++i)
         {
 #ifdef DEBUG

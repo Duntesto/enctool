@@ -14,12 +14,21 @@ streamsize chunkSize = 64 * 1024;
 #define VERSION 1.0
 #endif
 
+/**
+ * Checks if the file exists and is not a directory
+ */
 bool checkFileExistsNoDirectory(string);
 
 
+/**
+ * Makes custom formatting for the CLI11 help output
+ */
 class MultiUsageFormatter : public CLI::Formatter
 {
 public:
+    /**
+     * Overrides the usage text displayed to the user when passing --help flag
+     */
     string make_usage(const CLI::App *app, string name) const override
     {
         string usage_label = get_label("Usage");
@@ -35,18 +44,23 @@ public:
 
 int main(int argc, char *argv[])
 {
+    // initializes the application
     CLI::App app{"An encryption tool designed by M.M.A. for the Operating System course's presentation.", "enctool"};
     app.set_version_flag("--version", "EncTool version " + to_string(VERSION));
 
+    // place the custom formatter
     app.formatter(make_shared<MultiUsageFormatter>());
 
+    // initializes the flags and fields needed
     string inputFilepath = "", outputFilepath = "", key = "";
     bool verbose_flag = false, encrypt_flag = true, decrypt_flag = false;
 
+    // create mutually exclusive flags. when passing flag -e sets the encryption flag to true, when passing the -d flag sets the decryption flag to true
     auto *encryption_group = app.add_option_group("Encryption group");
     encryption_group->add_flag("-e,--enc,--encrypt", encrypt_flag, "Encrypt the input file and put the result in output file");
     encryption_group->add_flag("-d,--dec,--decrypt", decrypt_flag, "Decrypt the input file and put the result in output file");
 
+    // Adds the rest of the options
     app.add_option("file,-i,--in,--inputfile", inputFilepath, "Path of file to encrypt or decrypt")
         ->required()
         ->type_name("PATH");
@@ -56,11 +70,19 @@ int main(int argc, char *argv[])
         ->required()
         ->type_name("STR");
     app.add_flag("-v,--verbose", verbose_flag, "Show when each operation executes");
-    app.add_option("-c,--chunk-size", chunkSize, "Set the chunk size to be encrypted/decrypted at once. Defaults to 64 KibiByte")
-        ->type_name("INT");
 
+    std::map<std::string, int> bufferSizeUnits{{"byte", 1}, {"KB", 1000}, {"MB", 1000000}, {"KiB", 1024}, {"MiB", 1048576}};
+
+    app.add_option("-c,--chunk-size", chunkSize, "Set the chunk size to be encrypted/decrypted at once. Defaults to 64 KibiByte")
+        ->transform(CLI::AsNumberWithUnit(bufferSizeUnits))
+        ->check(CLI::Range(1, 1024 * 1024)) // minimum of 1 byte, maximum of 1 MiB
+        ->type_name("Byte")
+        ->capture_default_str();
+
+    // ensures that only a single option can be passed from the encryption group
     encryption_group->require_option(1);
 
+    // process and handles the arguments passed from the user.
     CLI11_PARSE(app, argc, argv);
 
 #ifdef DEBUG
@@ -86,6 +108,7 @@ int main(int argc, char *argv[])
 
     try
     {
+        // executes when only one file is passed. It overrides the file passed with the encrypted/decrypted content of the same file
         if (outputFilepath.empty())
         {
 #ifdef DEBUG
@@ -98,6 +121,7 @@ int main(int argc, char *argv[])
             cout << "finished writing on same file" << 3 << endl;
 #endif
         }
+        // will execute when two files are passed. Will only override the output file with the encrypted/decrypted contents of the input file
         else
         {
 #ifdef DEBUG

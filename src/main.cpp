@@ -45,7 +45,7 @@ public:
 int main(int argc, char *argv[])
 {
     // initializes the application
-    CLI::App app{"An encryption tool designed by M.M.A. for the Operating System course's presentation.", "enctool"};
+    CLI::App app{"An encryption tool designed by group 2 for the Operating System course's presentation.", "enctool"};
     app.set_version_flag("--version", "EncTool version " + to_string(VERSION));
 
     // place the custom formatter
@@ -53,7 +53,7 @@ int main(int argc, char *argv[])
 
     // initializes the flags and fields needed
     string inputFilepath = "", outputFilepath = "", key = "";
-    bool verbose_flag = false, encrypt_flag = true, decrypt_flag = false;
+    bool verbose_flag = false, encrypt_flag = false, decrypt_flag = false;
 
     // create mutually exclusive flags. when passing flag -e sets the encryption flag to true, when passing the -d flag sets the decryption flag to true
     auto *encryption_group = app.add_option_group("Encryption group");

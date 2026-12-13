@@ -8,18 +8,20 @@
 
 using namespace std;
 
-unsigned char encryptByte(unsigned char og, unsigned char keyChar)
+uint8_t encryptByte(uint8_t og, uint8_t keyChar)
 {
-    // character xor character of key
-    return og ^ keyChar;
+    uint8_t x = (uint8_t)(og + keyChar); // add, wraps mod 256
+    return (uint8_t)((x << 3) | (x >> 5)); // rotate left 3
 }
 
-unsigned char decryptByte(unsigned char og, unsigned char keyChar)
+uint8_t decryptByte(uint8_t cipher, uint8_t keyChar)
 {
-    return encryptByte(og, keyChar);
+    
+    uint8_t x = (uint8_t)((cipher >> 3) | (cipher << 5)); // rotate right 3
+    return (uint8_t)(x - keyChar); // subtract, wraps mod 256
 }
 
-unsigned char transformByte(unsigned char og, unsigned char keyChar, bool enc)
+uint8_t transformByte(uint8_t og, uint8_t keyChar, bool enc)
 {
     return enc ? encryptByte(og, keyChar) : decryptByte(og, keyChar);
 }
